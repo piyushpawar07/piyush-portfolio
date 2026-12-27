@@ -1,5 +1,7 @@
 import { motion, type Variants } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router'
+import { projectPath } from '../../data/projects'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { Project, ProjectSlug } from '../../data/projects'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
 import { ease, stagger } from '../animations/motion'
@@ -32,7 +34,12 @@ const immediate: Variants = {
   visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0 } },
 }
 
-function ProjectActions({ project }: { project: Project }) {
+export function ProjectPreview({ project }: { project: Project }) {
+  const Preview = previews[project.id]
+  return <Preview />
+}
+
+export function ProjectActions({ project }: { project: Project }) {
   return (
     <div className="project-actions">
       {project.status === 'Deployed' && (
@@ -51,7 +58,6 @@ function ProjectActions({ project }: { project: Project }) {
 
 export function ProjectShowcase({ project, number }: { project: Project; number: number }) {
   const { reduced } = useMotionSettings()
-  const Preview = previews[project.id]
   const heading = `${project.id}-title`
   const content = reduced ? immediate : appear
 
@@ -75,7 +81,7 @@ export function ProjectShowcase({ project, number }: { project: Project; number:
       </header>
       <motion.figure className="project-visual" variants={reduced ? immediate : previewEntrance}
         aria-label={`${project.name} interactive demo with simulated data`}>
-        <Preview />
+        <ProjectPreview project={project} />
       </motion.figure>
       <div className="project-copy">
         <motion.p className="project-summary" variants={content}>{project.summary}</motion.p>
@@ -88,6 +94,9 @@ export function ProjectShowcase({ project, number }: { project: Project; number:
         </motion.div>
         <motion.div variants={content}>
           <ProjectActions project={project} />
+          <Link className="study-link text-link" to={projectPath(project.id)} aria-label={'View case study for ' + project.name}>
+            View case study <ArrowRight size={17} aria-hidden />
+          </Link>
         </motion.div>
       </div>
     </motion.article>

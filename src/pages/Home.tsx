@@ -19,14 +19,19 @@ const alternatives = {
 }
 
 export function Home() {
-  const [pending, setPending] = useState<Extract<SectionLink, { href: keyof typeof alternatives }> | null>(null)
+  const [pending, setPending] = useState<Extract<SectionLink, { href: keyof typeof alternatives }> | null>(() => {
+    const target = navigation.find(link => link.href === window.location.hash)
+    return target && target.href !== '#home' && target.href !== '#work' ? target : null
+  })
   const dialog = useRef<HTMLDialogElement>(null)
   const fallback = pending && alternatives[pending.href]
 
   useEffect(() => {
     // A direct fragment request can arrive before React mounts the target.
     const target = navigation.find(link => link.href === window.location.hash)
-    if (target) document.querySelector(target.href)?.scrollIntoView({ behavior: 'instant' })
+    const element = target && document.querySelector<HTMLElement>(target.href)
+    element?.focus({ preventScroll: true })
+    element?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
   useEffect(() => {
@@ -45,6 +50,8 @@ export function Home() {
       <a className="skip" href="#home">Skip to content</a>
       <Navigation onFollow={follow} />
       <main id="home" tabIndex={-1}>
+        <title>Piyush Pawar · Full Stack Developer</title>
+        <meta name="description" content={personal.introduction} />
         <Hero />
         <WorkSection />
       </main>

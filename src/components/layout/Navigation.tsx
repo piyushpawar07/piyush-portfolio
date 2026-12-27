@@ -9,10 +9,12 @@ import { reveal, springs } from '../animations/motion'
 import { Container } from './Container'
 import { ButtonLink } from '../common/Button'
 
-export function Navigation({ onFollow }: { onFollow: MouseEventHandler<HTMLAnchorElement> }) {
+export function Navigation({ onFollow }: { onFollow?: MouseEventHandler<HTMLAnchorElement> }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [active, setActive] = useState<SectionLink['href']>('#home')
+  const prefix = onFollow ? '' : '/'
+  const [section, setActive] = useState<SectionLink['href']>('#home')
+  const active = onFollow ? section : '#work'
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const { reduced, smallScreen } = useMotionSettings()
@@ -65,7 +67,7 @@ export function Navigation({ onFollow }: { onFollow: MouseEventHandler<HTMLAncho
     <header ref={header} className="site-header" data-raised={scrolled || open}>
       <Container>
         <motion.div className="nav-bar" {...reveal(reduced, 0, 0.44, -8)}>
-          <a className="initials" href="#home" aria-label={`${personal.displayName} home`}
+          <a className="initials" href={prefix + '#home'} aria-label={`${personal.displayName} home`}
             onClick={() => setOpen(false)}>
             <img src="/pp.svg" width="50" height="37" alt="" />
           </a>
@@ -77,14 +79,14 @@ export function Navigation({ onFollow }: { onFollow: MouseEventHandler<HTMLAncho
           </button>
           <nav aria-label="Primary" id="primary-navigation" data-open={open} inert={smallScreen && !open}>
             {navigation.map(({ label, href }, index) => (
-              <a key={href} href={href} aria-current={active === href ? 'location' : undefined}
+              <a key={href} href={prefix + href} aria-current={active === href ? 'location' : undefined}
                 style={{ '--link-index': index } as CSSProperties}
                 onClick={event => {
                   if (open) {
                     toggle.current?.focus()
                     setOpen(false)
                   }
-                  onFollow(event)
+                  onFollow?.(event)
                 }}>
                 {label}
                 {active === href && (

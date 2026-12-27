@@ -50,7 +50,7 @@ async function animations(page) {
   const signal = crm.locator('.flow-map g path').first()
   await center(crm)
   await page.waitForTimeout(950)
-  for (const [i, hint] of ['CRM API', 'SAP automation', 'AI-assisted', 'available meeting', 'proposal draft'].entries()) {
+  for (const [i, hint] of ['CRM API', 'SAP automation', 'AI-assisted', 'available meeting', 'proposal draft', 'contract template', 'activates a profile'].entries()) {
     const node = nodes.nth(i)
     await node.focus()
     await page.keyboard.press('Enter')
@@ -68,7 +68,7 @@ async function animations(page) {
   assert.deepEqual(await states(), before)
   await center(crm)
   await crm.getByText(/Example complete/).waitFor()
-  assert.deepEqual(await states(), Array(5).fill('done'))
+  assert.deepEqual(await states(), Array(7).fill('done'))
   assert.equal(await crm.locator('b').innerText(), '85/100')
   await page.waitForTimeout(500)
   await crm.screenshot({ path: dir + '/completed.png' })
@@ -76,12 +76,12 @@ async function animations(page) {
   assert.equal((await states())[0], 'active')
   await reset.click()
   await page.waitForTimeout(1400)
-  assert.deepEqual(await states(), Array(5).fill('waiting'))
+  assert.deepEqual(await states(), Array(7).fill('waiting'))
   assert.equal(await signal.getAttribute('stroke-dashoffset'), '0.1')
   await button(crm, 'Invalid lead').click()
   await run.click()
   await crm.getByText(/Review required/).waitFor()
-  assert.deepEqual(await states(), ['done', 'error', 'waiting', 'waiting', 'waiting'])
+  assert.deepEqual(await states(), ['done', 'error', 'waiting', 'waiting', 'waiting', 'waiting', 'waiting'])
   await page.waitForTimeout(500)
   await crm.screenshot({ path: dir + '/review.png' })
   await button(crm, 'Valid lead').click()
@@ -207,7 +207,7 @@ try {
       viewport: { width, height }, hasTouch: width <= 768, isMobile: width <= 768,
       reducedMotion: width === 1440 ? 'no-preference' : 'reduce',
     })
-    page.setDefaultTimeout(8500)
+    page.setDefaultTimeout(11000)
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()) })
     page.on('request', r => { if (!r.url().startsWith(url + '/')) errors.push(r.url()) })

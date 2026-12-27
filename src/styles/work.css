@@ -1,3 +1,6 @@
+.study-link { margin-top: 0.5rem; font-size: 0.95rem; }
+.study-link svg, .study-next svg { transition: transform var(--micro); }
+.study-link:hover svg, .study-next:hover svg { transform: translateX(4px); }
 .work {
   --work-gap: clamp(2.5rem, 5.25vw, 5.5rem);
   --work-columns: minmax(0, 55fr) minmax(0, 45fr);
