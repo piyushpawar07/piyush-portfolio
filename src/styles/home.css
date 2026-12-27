@@ -3,6 +3,8 @@
   --page-max: clamp(75rem, 52.5rem + 25vw, 82.5rem);
   --mono: 400 var(--text-label)/1.5 var(--font-mono);
   background: radial-gradient(ellipse 65% 75% at 80% 43%, #101d365c, transparent 80%);
+  background-size: 100% 100svh;
+  background-repeat: no-repeat;
   min-height: 100svh;
   overflow: clip;
 }
@@ -191,13 +193,14 @@
   position: absolute;
   inset: 0;
 }
-.portrait-field::before, .portrait-field::after {
+.wave-depth, .frame-depth { position: absolute; inset: 0; }
+.portrait-light, .portrait-field::after {
   content: "";
   position: absolute;
 }
-.portrait-field::before {
+.portrait-light {
   inset: -30% -44%;
-  background: radial-gradient(ellipse at center, #3566b681 0%, #1f458955 30%, #122f6824 51%, transparent 70%);
+  background: radial-gradient(ellipse at center, #397cb880 0%, #1f458955 30%, #122f6824 51%, transparent 70%);
 }
 .portrait-field::after {
   inset: -13% -23%;
@@ -379,4 +382,22 @@
 @media (max-width: 22rem) {
   .hero-actions .button { width: 100%; }
   .availability { max-width: 13rem; margin-inline: auto; text-align: left; text-wrap: balance; }
+}
+.frame-glint {
+  stroke-dasharray: 22 410;
+  opacity: 0;
+  animation: frame-enter 700ms var(--ease-portfolio) 450ms;
+}
+@keyframes frame-enter {
+  from { stroke-dashoffset: 22; }
+  25% { opacity: 0.9; }
+  to { stroke-dashoffset: -150; opacity: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .portrait-stage:hover .frame-glint { animation: frame-hover 650ms var(--ease-portfolio); }
+}
+@keyframes frame-hover {
+  from { stroke-dashoffset: -150; }
+  55% { opacity: 0.85; }
+  to { stroke-dashoffset: 22; opacity: 0; }
 }

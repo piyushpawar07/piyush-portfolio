@@ -20,6 +20,8 @@ function TechnicalFrame({ reduced }: { reduced: boolean }) {
           strokeWidth="1.5" initial={reduced ? false : { pathLength: 0 }}
           animate={{ pathLength: 1 }} transition={{ ease, duration: reduced ? 0 : 0.85, delay: reduced ? 0 : 0.3 }} />
       ))}
+      {!reduced && <path className="frame-glint" pathLength="400" stroke="var(--color-cyan)" strokeWidth="2"
+        d="M8 81V8H81 M363 8H392V37 M392 359V432H319 M37 432H8V403" />}
     </svg>
   )
 }
@@ -37,6 +39,11 @@ export function Portrait() {
   const rotateX = useTransform(dampedY, [-1, 1], [2, -2])
   const driftX = useTransform(dampedX, [-1, 1], [10, -10])
   const driftY = useTransform(dampedY, [-1, 1], [8, -8])
+  const lightX = useTransform(dampedX, value => value * 80)
+  const lightY = useTransform(dampedY, value => value * 65)
+  const waveX = useTransform(dampedX, value => value * 16)
+  const frameX = useTransform(dampedX, value => value * 4)
+  const frameY = useTransform(dampedY, value => value * 3)
   const { scrollY } = useScroll()
   const parallax = useTransform(scrollY, [0, 650], [0, 14])
 
@@ -62,18 +69,23 @@ export function Portrait() {
         }}
         onPointerMove={respond} onPointerLeave={reset} onPointerCancel={reset}>
         <motion.div className="portrait-field" style={allowPerspective ? { x: driftX, y: driftY } : {}}>
-          <PortraitWave moving={!reduced && visible} />
+          <motion.div className="portrait-light" style={allowPerspective ? { x: lightX, y: lightY } : {}} />
+          <motion.div className="wave-depth" style={allowPerspective ? { x: waveX, y: driftY } : {}}>
+            <PortraitWave moving={!reduced && visible} />
+          </motion.div>
         </motion.div>
         <motion.div className="portrait-plane"
           style={{ rotateX: allowPerspective ? rotateX : 0, rotateY: allowPerspective ? rotateY : 0,
             y: reduced ? 0 : parallax }}>
           <motion.div className="portrait-reveal"
-            initial={reduced ? false : { clipPath: 'inset(0% 0% 40% 0%)', opacity: 0 }}
-            animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+            initial={reduced ? false : { clipPath: 'inset(0% 0% 40% 0%)', y: 10, opacity: 0 }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1 }}
             transition={{ ease, duration: reduced ? 0 : 0.75, delay: reduced ? 0 : 0.2 }}>
             <img {...personal.portrait} alt={personal.displayName} fetchPriority="high" />
           </motion.div>
-          <TechnicalFrame reduced={reduced} />
+          <motion.div className="frame-depth" style={allowPerspective ? { x: frameX, y: frameY } : {}}>
+            <TechnicalFrame reduced={reduced} />
+          </motion.div>
         </motion.div>
       </div>
       <motion.figcaption {...reveal(reduced, 0.56, 0.48, 8)}>
