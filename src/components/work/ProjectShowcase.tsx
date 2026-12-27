@@ -74,7 +74,7 @@ export function ProjectShowcase({ project, number }: { project: Project; number:
         </motion.div>
       </header>
       <motion.figure className="project-visual" variants={reduced ? immediate : previewEntrance}
-        aria-label={`${project.name} illustrative preview`}>
+        aria-label={`${project.name} interactive demo with simulated data`}>
         <Preview />
       </motion.figure>
       <div className="project-copy">

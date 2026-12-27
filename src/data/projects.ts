@@ -40,7 +40,7 @@ export const projects = [
     status: 'In development',
     capstone: '2026–2027',
     summary: 'An AI-assisted CRM platform designed to manage leads, sales opportunities and customer interactions while automating repetitive business workflows.',
-    contribution: 'Responsible for SAP Build Process Automation integration, connecting CRM REST APIs with automated lead validation, meeting scheduling and proposal generation workflows. Also contributing to frontend development and selected Generative AI integration tasks.',
+    contribution: 'Integrated CRM REST APIs with SAP Build Process Automation to automate lead validation, meeting scheduling and proposal generation. Also contributed to frontend development and GenAI integration.',
     primaryTechnologies: ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'SAP Build Process Automation', 'REST APIs'],
     role: 'RPA Automation Developer',
     responsibilities: [

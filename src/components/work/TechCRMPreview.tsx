@@ -1,39 +1,115 @@
+import { useState } from 'react'
 import {
-  CalendarCheck, ChartNoAxesColumn, ChevronRight, FileCheck2, ShieldCheck, UserPlus, Workflow,
+  CalendarCheck, ChartNoAxesColumn, Check, ChevronRight, FileCheck2, Play, RotateCcw,
+  ShieldCheck, UserPlus, Workflow, X,
 } from 'lucide-react'
+import { useDemoPlayback } from '../../hooks/useDemoPlayback'
+import { DemoHeading } from './DemoHeading'
 
 const steps = [
-  { label: 'Lead input', Icon: UserPlus, x: 16, y: 23 },
-  { label: 'Validation', Icon: ShieldCheck, x: 50, y: 23 },
-  { label: 'Scoring', Icon: ChartNoAxesColumn, x: 84, y: 23 },
-  { label: 'Meeting scheduling', Icon: CalendarCheck, x: 68, y: 71 },
-  { label: 'Proposal generation', Icon: FileCheck2, x: 32, y: 71 },
+  { label: 'Lead input', Icon: UserPlus, x: 16, y: 23,
+    detail: 'A CRM API supplies a sample lead and email address.', action: 'Reading the sample lead…' },
+  { label: 'Validation', Icon: ShieldCheck, x: 50, y: 23,
+    detail: 'SAP automation checks for required fields like email.', action: 'Checking required fields in SAP…' },
+  { label: 'Scoring', Icon: ChartNoAxesColumn, x: 84, y: 23,
+    detail: 'AI-assisted scoring helps prioritize leads for review.', action: 'Sample lead score · 85/100' },
+  { label: 'Meeting scheduling', Icon: CalendarCheck, x: 68, y: 71,
+    detail: 'A qualified lead can move to an available meeting slot.', action: 'Confirming a sample meeting slot…' },
+  { label: 'Proposal generation', Icon: FileCheck2, x: 32, y: 71,
+    detail: 'An approved opportunity can trigger a proposal draft.', action: 'Preparing a sample proposal…' },
 ]
 
+// Each segment ends at the next node's center in the original 1000 × 500 viewBox.
+const routes = ['M160 115H500', 'M500 115H840', 'M840 115H901Q975 115 975 189V281Q975 355 901 355H680', 'M680 355H320']
+const hold = 600
+const travel = 700
+const interval = hold + travel
+
 export function TechCRMPreview() {
+  const [valid, setValid] = useState(true)
+  const [step, setStep] = useState(0)
+  const [selected, setSelected] = useState<number | null>(null)
+  const last = valid ? steps.length - 1 : 1
+  const duration = last * interval + hold
+  const { root, graphic, state, play, reset: resetPlayback } = useDemoPlayback(duration, (elapsed, signals) => {
+    const current = Math.floor(elapsed / interval)
+    if (current !== step) setStep(current)
+    if (current !== step || elapsed === duration) setSelected(null)
+    const progress = (elapsed % interval - hold) / travel
+    for (const [index, path] of Array.from(signals.children).entries()) {
+      const moving = index === current && index < last && progress > 0
+      path.setAttribute('stroke-dashoffset', moving ? String(-progress) : '0.1')
+    }
+  })
+  const running = state === 'playing'
+  const finished = state === 'finished'
+  const failed = finished && !valid
+  const result = failed ? 'Review required · Email is missing.' : 'Example complete · Proposal drafted.'
+  const message = selected !== null ? steps[selected]?.detail
+    : finished ? result : running ? steps[step]?.action : 'Run a sample lead or select a step to explore.'
+
+  function reset(scenario: boolean) {
+    resetPlayback()
+    setSelected(null)
+    setValid(scenario)
+  }
+
   return (
-    <div className="illustration crm">
-      <div className="preview-heading">
-        <Workflow aria-hidden /> Lead workflow <span>Illustrative preview</span>
-      </div>
+    <div ref={root} className="illustration crm">
+      <DemoHeading><Workflow aria-hidden /> Lead workflow</DemoHeading>
       <div className="flow-map">
-        <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M160 115H901Q975 115 975 189V281Q975 355 901 355H320"
-            stroke="currentColor" fill="none" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" fill="none">
+          {routes.map(d => <path key={d} d={d} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}
           <path d="M15 115H160M320 355H15" stroke="currentColor" strokeDasharray="4 5"
             strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".65" />
+          <g ref={graphic} stroke="#a6f6ff" strokeWidth="7" strokeLinecap="round" strokeDasharray=".055 1.2">
+            {routes.map(d => <path key={d} d={d} pathLength="1" strokeDashoffset="0.1" />)}
+          </g>
         </svg>
         <div className="flow-arrows" aria-hidden="true">
           <ChevronRight /><ChevronRight /><ChevronRight /><ChevronRight />
         </div>
         <ol>
-          {steps.map(({ label, Icon, x, y }) => (
-            <li key={label} style={{ left: `${x}%`, top: `${y}%` }}>
-              <span><Icon aria-hidden /></span>
-              <strong>{label}</strong>
-            </li>
-          ))}
+          {steps.map(({ label, Icon, x, y }, index) => {
+            const error = failed && index === 1
+            const done = index < step || (finished && index === last && !error)
+            const current = running && step === index
+            const status = error ? 'error' : done ? 'done' : current ? 'active' : 'waiting'
+            return (
+              <li key={label} style={{ left: x + '%', top: y + '%' }}>
+                <button type="button" aria-pressed={selected === index} data-state={status}
+                  onClick={() => setSelected(selected === index ? null : index)}>
+                  {index === 2 && (done || current) ? <b>85/100</b> : <Icon aria-hidden />}
+                  <strong>{label}</strong>
+                  {(done || error) && <i aria-hidden>{error ? <X /> : <Check />}</i>}
+                  <span className="sr-only">{status}</span>
+                </button>
+              </li>
+            )
+          })}
         </ol>
+      </div>
+      <p className="flow-status" role="status" data-error={failed && selected === null}>{message}</p>
+      <div className="demo-controls">
+        <div className="choice" role="group" aria-label="Sample lead">
+          {[true, false].map(scenario => (
+            <button key={String(scenario)} type="button" aria-pressed={valid === scenario}
+              onClick={() => { if (valid !== scenario) reset(scenario) }}>
+              {scenario ? 'Valid lead' : 'Invalid lead'}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="demo-primary" aria-disabled={running}
+          onClick={() => {
+            if (running) return
+            setSelected(null)
+            play()
+          }}>
+          <Play aria-hidden />{running ? 'Running…' : finished ? 'Replay' : 'Run workflow'}
+        </button>
+        <button type="button" className="demo-icon" aria-label="Reset workflow" onClick={() => reset(true)}>
+          <RotateCcw aria-hidden />
+        </button>
       </div>
     </div>
   )
