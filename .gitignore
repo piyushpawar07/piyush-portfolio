@@ -1,0 +1,59 @@
+# Local portfolio planning and assistant context
+/AGENTS.md
+/PORTFOLIO_BRIEF.md
+/PROGRESS.md
+/.codex/
+/.agents/
+
+# Local originals and generated personal assets
+/source-assets/
+/public/images/profile.webp
+/public/resume/
+/public/certificates/
+
+# npm, Vite, TypeScript and ESLint output
+node_modules/
+.npm/
+dist/
+dist-ssr/
+.cache/
+.vite/
+.vite-temp/
+.eslintcache
+*.tsbuildinfo
+*.log
+*.log.*
+*.local
+
+# Local test results, browser captures and saved sessions
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.auth/
+
+# Local hosting, editor and OS state
+.netlify/
+.render/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment files, credentials and private keys
+.env*
+.npmrc
+.netrc
+.aws/
+.azure/
+*.credentials.json
+credentials.json
+*.ppk
+*.key
+*.pem
+*.pfx
+*.p12

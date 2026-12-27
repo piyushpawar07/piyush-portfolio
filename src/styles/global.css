@@ -1,0 +1,114 @@
+@import "tailwindcss" source(none);
+@source "../**/*.{tsx,ts}";
+
+@font-face {
+  font-family: "Geist Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme static {
+  --color-canvas: #080B11;
+  --color-panel: #0E131D;
+  --color-surface: #151C29;
+  --color-ink: #F4F6FA;
+  --color-muted: #A4AEC0;
+  --color-accent: #779DFF;
+  --color-cyan: #79D5E6;
+  --color-line: #263043;
+  --color-available: #53D6A2;
+  --font-sans: "Geist Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", monospace;
+  --text-display: clamp(2.5rem, 1.25rem + 4.7vw, 5.5rem);
+  --text-display--line-height: 1.05;
+  --text-heading: clamp(1.875rem, 1.375rem + 2vw, 3.25rem);
+  --text-heading--line-height: 1.12;
+  --text-body: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-label: clamp(0.8125rem, 0.75rem + 0.15vw, 0.875rem);
+  --text-label--line-height: 1.5;
+  --ease-portfolio: cubic-bezier(0.22, 1, 0.36, 1);
+  --spacing-unit: 0.5rem;
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    --gutter: clamp(1.25rem, 5vw, 4rem);
+    --micro: 200ms var(--ease-portfolio);
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--color-accent); color: var(--color-canvas); }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 4px; }
+  button:enabled { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+}
+
+@layer components {
+  .page-width {
+    margin-inline: auto;
+    width: min(var(--page-max, 75rem), 100% - 2 * var(--gutter));
+  }
+
+  .button, .text-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-unit);
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    transition: background-color var(--micro), color var(--micro), border-color var(--micro);
+  }
+
+  .button {
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    padding: 0.625rem 1.25rem;
+  }
+
+  .button-primary { background: var(--color-accent); color: var(--color-canvas); }
+  .button-secondary { background: var(--color-panel); border-color: var(--color-line); }
+  .text-link { color: var(--color-accent); text-underline-offset: 0.3em; }
+
+  @media (hover: hover) {
+    .button-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-accent) 80%, white);
+    }
+    .button-secondary:hover:not(:disabled) {
+      background: var(--color-surface);
+      border-color: var(--color-muted);
+    }
+    .text-link:hover { color: var(--color-cyan); text-decoration: underline; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
