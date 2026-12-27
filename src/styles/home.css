@@ -3,6 +3,8 @@
   --page-max: clamp(75rem, 52.5rem + 25vw, 82.5rem);
   --mono: 400 var(--text-label)/1.5 var(--font-mono);
   background: radial-gradient(ellipse 65% 75% at 80% 43%, #101d365c, transparent 80%);
+  background-size: 100% 100svh;
+  background-repeat: no-repeat;
   min-height: 100svh;
   overflow: clip;
 }
