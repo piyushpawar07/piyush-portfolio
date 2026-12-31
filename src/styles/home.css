@@ -34,10 +34,18 @@
   border-bottom: 1px solid transparent;
   transition: background-color var(--micro), border-color var(--micro);
 }
+.scroll-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left;
+  pointer-events: none;
+}
 .site-header[data-raised="true"] {
   background: #080b11e6;
   border-color: #26304399;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
 }
 
 .nav-bar {
@@ -213,14 +221,14 @@
   max-width: none;
   left: -72.5%;
   top: 15%;
-  opacity: 0.72;
+  opacity: 0.62;
   mask-image: linear-gradient(90deg, transparent 8%, black 21%);
   animation: wave-drift 13s ease-in-out infinite alternate paused;
 }
 .portrait-wave[data-moving="true"] { animation-play-state: running; }
 @keyframes wave-drift {
-  from { transform: translate3d(-1%, -1%, 0) rotate(-2deg); }
-  to { transform: translate3d(1%, 2%, 0) rotate(2deg); }
+  from { transform: translate3d(-1%, -1%, 0) rotate(-1.4deg); }
+  to { transform: translate3d(1%, 1.2%, 0) rotate(1.4deg); }
 }
 .portrait-reveal {
   display: grid;
@@ -304,12 +312,12 @@
     font-size: 1.0625rem;
     visibility: hidden;
     clip-path: inset(0 0 100%);
-    transition: clip-path 220ms ease-in-out, visibility 0s 220ms;
+    transition: clip-path var(--micro), visibility 0s 180ms;
   }
   .site-header nav[data-open="true"] {
     visibility: visible;
     clip-path: inset(0);
-    transition: clip-path 340ms var(--ease-portfolio);
+    transition: clip-path 300ms var(--ease-portfolio);
   }
   .site-header nav a {
     min-height: 3.25rem;
@@ -317,13 +325,13 @@
     padding-left: 1rem;
     opacity: 0;
     transform: translateY(-8px);
-    transition: opacity 140ms ease, transform var(--micro), color var(--micro);
+    transition: opacity 150ms ease, transform var(--micro), color var(--micro);
   }
   .site-header nav[data-open="true"] a {
     opacity: 1;
     transform: translateY(0);
     transition-duration: 220ms;
-    transition-delay: calc(30ms + var(--link-index) * 35ms), calc(30ms + var(--link-index) * 35ms), 0s;
+    transition-delay: calc(10ms + var(--link-index) * 40ms), calc(10ms + var(--link-index) * 40ms), 0s;
   }
   .site-header nav a:focus-visible {
     outline-offset: -3px;
@@ -377,12 +385,4 @@
   from { stroke-dashoffset: 22; }
   25% { opacity: 0.9; }
   to { stroke-dashoffset: -150; opacity: 0; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .portrait-stage:hover .frame-glint { animation: frame-hover 650ms var(--ease-portfolio); }
-}
-@keyframes frame-hover {
-  from { stroke-dashoffset: -150; }
-  55% { opacity: 0.85; }
-  to { stroke-dashoffset: 22; opacity: 0; }
 }

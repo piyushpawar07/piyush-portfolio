@@ -3,7 +3,7 @@ import { MapPin } from 'lucide-react'
 import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { personal } from '../../data/personal'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
-import { ease, reveal, springs } from '../animations/motion'
+import { ease, reveal, springs, timing } from '../animations/motion'
 import { PortraitWave } from '../animations/PortraitWave'
 
 function TechnicalFrame({ reduced }: { reduced: boolean }) {
@@ -18,7 +18,7 @@ function TechnicalFrame({ reduced }: { reduced: boolean }) {
           stroke={index % 2 ? 'var(--color-cyan)' : 'var(--color-accent)'}
           strokeOpacity={index % 2 ? 0.56 : 0.86}
           strokeWidth="1.5" initial={reduced ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }} transition={{ ease, duration: reduced ? 0 : 0.85, delay: reduced ? 0 : 0.3 }} />
+          animate={{ pathLength: 1 }} transition={{ ease, duration: reduced ? 0 : timing.hero, delay: reduced ? 0 : 0.24 }} />
       ))}
       {!reduced && <path className="frame-glint" pathLength="400" stroke="var(--color-cyan)" strokeWidth="2"
         d="M8 81V8H81 M363 8H392V37 M392 359V432H319 M37 432H8V403" />}
@@ -35,13 +35,13 @@ export function Portrait() {
   const y = useMotionValue(0)
   const dampedX = useSpring(x, springs.gentle)
   const dampedY = useSpring(y, springs.gentle)
-  const rotateY = useTransform(dampedX, [-1, 1], [-2.5, 2.5])
-  const rotateX = useTransform(dampedY, [-1, 1], [2, -2])
+  const rotateY = useTransform(dampedX, [-1, 1], [-1.7, 1.7])
+  const rotateX = useTransform(dampedY, [-1, 1], [1.4, -1.4])
   const driftX = useTransform(dampedX, [-1, 1], [10, -10])
   const driftY = useTransform(dampedY, [-1, 1], [8, -8])
-  const lightX = useTransform(dampedX, value => value * 80)
-  const lightY = useTransform(dampedY, value => value * 65)
-  const waveX = useTransform(dampedX, value => value * 16)
+  const lightX = useTransform(dampedX, value => value * 58)
+  const lightY = useTransform(dampedY, value => value * 44)
+  const waveX = useTransform(dampedX, value => value * 22)
   const frameX = useTransform(dampedX, value => value * 4)
   const frameY = useTransform(dampedY, value => value * 3)
   const { scrollY } = useScroll()
@@ -70,7 +70,7 @@ export function Portrait() {
         onPointerMove={respond} onPointerLeave={reset} onPointerCancel={reset}>
         <motion.div className="portrait-field" style={allowPerspective ? { x: driftX, y: driftY } : {}}>
           <motion.div className="portrait-light" style={allowPerspective ? { x: lightX, y: lightY } : {}} />
-          <motion.div className="wave-depth" style={allowPerspective ? { x: waveX, y: driftY } : {}}>
+          <motion.div className="wave-depth" style={allowPerspective ? { x: waveX } : {}}>
             <PortraitWave moving={!reduced && visible} />
           </motion.div>
         </motion.div>
@@ -78,9 +78,9 @@ export function Portrait() {
           style={{ rotateX: allowPerspective ? rotateX : 0, rotateY: allowPerspective ? rotateY : 0,
             y: reduced ? 0 : parallax }}>
           <motion.div className="portrait-reveal"
-            initial={reduced ? false : { clipPath: 'inset(0% 0% 40% 0%)', y: 10, opacity: 0 }}
+            initial={reduced ? false : { clipPath: 'inset(0% 0% 32% 0%)', y: 10, opacity: 0 }}
             animate={{ clipPath: 'inset(0% 0% 0% 0%)', y: 0, opacity: 1 }}
-            transition={{ ease, duration: reduced ? 0 : 0.75, delay: reduced ? 0 : 0.2 }}>
+            transition={{ ease, duration: reduced ? 0 : timing.hero, delay: reduced ? 0 : 0.12 }}>
             <img {...personal.portrait} alt={personal.displayName} fetchPriority="high" />
           </motion.div>
           <motion.div className="frame-depth" style={allowPerspective ? { x: frameX, y: frameY } : {}}>
@@ -88,7 +88,7 @@ export function Portrait() {
           </motion.div>
         </motion.div>
       </div>
-      <motion.figcaption {...reveal(reduced, 0.56, 0.48, 8)}>
+      <motion.figcaption {...reveal(reduced, 0.42, 0.44, 8)}>
         <MapPin aria-hidden size={16} />{personal.location}
       </motion.figcaption>
     </figure>

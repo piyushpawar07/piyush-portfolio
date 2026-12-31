@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   CalendarCheck, ChartNoAxesColumn, Check, ChevronRight, FileCheck2, Play, RotateCcw,
   FileSignature, UserCheck, ShieldCheck, UserPlus, Workflow, X,
@@ -36,6 +36,7 @@ export function TechCRMPreview() {
   const [valid, setValid] = useState(true)
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
+  const signal = useRef<Element | null>(null)
   const last = valid ? steps.length - 1 : 1
   const duration = last * interval + hold
   const { root, graphic, state, play, reset: resetPlayback } = useDemoPlayback(duration, (elapsed, signals) => {
@@ -43,9 +44,14 @@ export function TechCRMPreview() {
     if (current !== step) setStep(current)
     if (current !== step || elapsed === duration) setSelected(null)
     const progress = (elapsed % interval - hold) / travel
-    for (const [index, path] of Array.from(signals.children).entries()) {
-      const moving = index === current && index < last && progress > 0
-      path.setAttribute('stroke-dashoffset', moving ? String(-progress) : '0.1')
+    const path = current < last && progress > 0 ? signals.children.item(current) : null
+    if (signal.current !== path) {
+      signal.current?.setAttribute('stroke-dashoffset', '0.1')
+      signal.current = path
+    }
+    if (path) {
+      const distance = progress * progress * (3 - 2 * progress)
+      path.setAttribute('stroke-dashoffset', String(-distance))
     }
   })
   const running = state === 'playing'
@@ -57,6 +63,7 @@ export function TechCRMPreview() {
 
   function reset(scenario: boolean) {
     resetPlayback()
+    setStep(0)
     setSelected(null)
     setValid(scenario)
   }
@@ -70,7 +77,7 @@ export function TechCRMPreview() {
           {routes.map(d => <path key={d} d={d} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}
           <path d="M15 65H160M680 395H985" stroke="currentColor" strokeDasharray="4 5"
             strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".65" />
-          <g ref={graphic} stroke="#a6f6ff" strokeWidth="7" strokeLinecap="round" strokeDasharray=".055 1.2">
+          <g ref={graphic} stroke="#a6f6ff" strokeWidth="6" strokeLinecap="round" strokeDasharray=".083 1.2">
             {routes.map(d => <path key={d} d={d} pathLength="1" strokeDashoffset="0.1" />)}
           </g>
         </svg>
@@ -97,7 +104,7 @@ export function TechCRMPreview() {
           })}
         </ol>
       </div>
-      <p className="flow-status" role="status" data-error={failed && selected === null}>{running && selected === null ? (step + 1) + '/7 · ' : ''}{message}</p>
+      <p className="flow-status" role="status" data-success={finished && valid && selected === null} data-error={failed && selected === null}>{running && selected === null ? (step + 1) + '/7 · ' : ''}{message}</p>
       <div className="demo-controls">
         <div className="choice" role="group" aria-label="Sample lead">
           {[true, false].map(scenario => (
@@ -113,7 +120,7 @@ export function TechCRMPreview() {
             setSelected(null)
             play()
           }}>
-          <Play aria-hidden />{running ? 'Running…' : finished ? 'Replay' : 'Run workflow'}
+          {finished ? <RotateCcw aria-hidden /> : <Play aria-hidden />}{running ? 'Running…' : finished ? 'Replay' : 'Run workflow'}
         </button>
         <button type="button" className="demo-icon" aria-label="Reset workflow" onClick={() => reset(true)}>
           <RotateCcw aria-hidden />

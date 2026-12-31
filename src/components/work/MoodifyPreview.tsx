@@ -23,9 +23,12 @@ export function MoodifyPreview() {
     // Fade the pulse at both ends. Scaling toward the center keeps every bar in bounds.
     const depth = expression.depth * Math.sin(Math.PI * elapsed / duration)
     const phase = elapsed / 1000 * expression.speed
-    for (const [i, bar] of Array.from(wave.children).entries()) {
-      const scale = 1 - depth * (1 + Math.sin(i * 0.21 - phase))
-      bar.setAttribute('transform', 'scale(1 ' + scale.toFixed(3) + ')')
+    const lines = wave.children
+    for (let i = 0; i < lines.length; i++) {
+      const scale = 1 - depth * (1 + 0.78 * Math.sin(i * 0.21 - phase) + 0.22 * Math.sin(i * 0.09 + phase * 1.4))
+      const transform = 'scale(1 ' + scale.toFixed(3) + ')'
+      const bar = lines[i]!
+      if (bar.getAttribute('transform') !== transform) bar.setAttribute('transform', transform)
     }
   })
   const playing = state === 'playing'
@@ -67,7 +70,7 @@ export function MoodifyPreview() {
                 style={{ transform: 'rotate(' + (i * expression.angle - 26) + 'deg)' }} />
             ))}
           </svg>
-          <div role="status"><small>Silent preview</small>{expression.mix}</div>
+          <div role="status"><small>Silent preview</small><span key={expression.name}>{expression.mix}</span></div>
           {!reduced && (
             <div className="wave-controls">
               <button type="button" className="demo-icon"

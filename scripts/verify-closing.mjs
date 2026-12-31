@@ -35,6 +35,7 @@ async function openPage(width, height, reducedMotion = 'reduce') {
     // History changes cancel favicon requests. The PDF viewer is a Chrome extension
     // and closes with the dialog. Check both actual portfolio files separately.
     if (req.url().startsWith('chrome-extension://')) return
+    if (error === 'net::ERR_ABORTED' && req.url().startsWith('chrome://resources/')) return
     if (error === 'net::ERR_ABORTED' && req.url() === base + '/pp.svg') return
     problems.push(error + ' ' + req.url())
   })

@@ -112,7 +112,7 @@ export function ContactForm() {
             : sent ? <>Message sent <Check className="sent-check" aria-hidden size={18} /></>
             : <>Send message <ArrowUpRight className="send-arrow" aria-hidden size={18} /></>}
         </Button>
-        <div role="status" className="send-status">
+        <div role="status" className="send-status" data-state={status}>
           {sent && 'Thank you for getting in touch.'}
           {sending && 'Submitting your message…'}
           {!sending && !sent && (!enabled || status === 'failed') && (

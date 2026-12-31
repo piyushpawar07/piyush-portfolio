@@ -50,7 +50,11 @@
     font-family: var(--font-sans);
     font-size: 100%;
     --gutter: clamp(1.25rem, 5vw, 4rem);
-    --micro: 200ms var(--ease-portfolio);
+    --micro: 180ms var(--ease-portfolio);
+    --hover: 220ms var(--ease-portfolio);
+    --page-transition: 320ms var(--ease-portfolio);
+    --reveal: 480ms var(--ease-portfolio);
+    --section-space: clamp(3rem, 5.5vw, 5.5rem);
   }
 
   body {
@@ -110,5 +114,22 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 }
+
+.button-content { display: inline-flex; gap: inherit; align-items: center; pointer-events: none; }
+.button, .demo-primary, .demo-icon { transition-property: background-color, color, border-color, box-shadow, scale; }
+.button:focus-visible, .text-link:focus-visible { outline-offset: 4px; }
+@media (hover: hover) {
+  .button-primary:hover:not(:disabled) { box-shadow: 0 4px 20px #477ce622; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button,.demo-primary,.demo-icon):not(:disabled):active { scale: 0.975; }
+  .portfolio dialog[open] { animation: surface-in var(--page-transition); }
+  .portfolio dialog[open]::backdrop { animation: backdrop-in var(--hover); }
+  .portfolio dialog button { transition: color var(--micro), background-color var(--micro); }
+}
+@keyframes surface-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes backdrop-in { from { opacity: 0; } }

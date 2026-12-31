@@ -4,7 +4,7 @@ import { motion, useInView } from 'motion/react'
 import { personal } from '../../data/personal'
 import { socials } from '../../data/socials'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
-import { entrance, stagger, transition } from '../animations/motion'
+import { entrance, stagger } from '../animations/motion'
 import { PortraitWave } from '../animations/PortraitWave'
 import { TextLink } from '../common/Button'
 import { Container } from '../layout/Container'
@@ -41,16 +41,17 @@ export function Contact() {
   const section = useRef<HTMLElement>(null)
   const visible = useInView(section)
   const { reduced } = useMotionSettings()
-  const item = entrance(reduced)
+  const item = entrance(reduced, 10)
   return (
     <section id="contact" ref={section} tabIndex={-1} aria-labelledby="contact-title">
       <PortraitWave moving={visible && !reduced} />
       <Container>
         <motion.div className="contact-info" initial={reduced ? false : 'hidden'}
-          whileInView="visible" viewport={{ once: true }} variants={stagger}>
+          whileInView="visible" viewport={{ once: true }} variants={reduced ? {} : stagger}
+          {...(reduced && { animate: 'visible' })}>
           <motion.p className="work-label" variants={item}>CONTACT</motion.p>
           <h2 id="contact-title">
-            <motion.span variants={{ hidden: { y: '100%' }, visible: { y: 0, transition } }}>
+            <motion.span variants={entrance(reduced, 22)}>
               Let's build something together<span className="text-accent">.</span>
             </motion.span>
           </h2>

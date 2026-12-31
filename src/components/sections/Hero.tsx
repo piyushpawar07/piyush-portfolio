@@ -25,25 +25,25 @@ export function Hero() {
     <Container>
       <section className="hero" aria-labelledby="hero-name">
         <div className="intro">
-          <motion.p className="availability" {...reveal(reduced, 0.1, 0.4, 8)}>
+          <motion.p className="availability" {...reveal(reduced, 0.04, 0.4, 8)}>
             {personal.availability}
           </motion.p>
           <h1 id="hero-name">
-            <motion.span initial={reduced ? false : { y: '104%' }} animate={{ y: 0 }}
-              transition={{ ease, duration: reduced ? 0 : timing.hero, delay: reduced ? 0 : 0.15 }}>
+            <motion.span initial={reduced ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+              transition={{ ease, duration: reduced ? 0 : timing.hero, delay: reduced ? 0 : 0.1 }}>
               {personal.displayName}<span className="text-accent">.</span>
             </motion.span>
           </h1>
-          <motion.p className="job" {...reveal(reduced, 0.25, 0.55)}>
+          <motion.p className="job" {...reveal(reduced, 0.18, 0.5)}>
             {personal.role}
           </motion.p>
         </div>
         <Portrait />
         <div className="details">
-          <motion.p className="description" {...reveal(reduced, 0.35, 0.5)}>
+          <motion.p className="description" {...reveal(reduced, 0.26, 0.48)}>
             {personal.introduction}
           </motion.p>
-          <motion.div className="hero-actions" {...reveal(reduced, 0.45, 0.5)}>
+          <motion.div className="hero-actions" {...reveal(reduced, 0.34, 0.46)}>
             <ButtonLink href="#work">
               Explore my work <ArrowRight aria-hidden size={18} />
             </ButtonLink>
@@ -51,7 +51,7 @@ export function Hero() {
               <Download aria-hidden size={17} /> Download resume
             </ButtonLink>
           </motion.div>
-          <motion.div className="socials" {...reveal(reduced, 0.52, 0.46)}>
+          <motion.div className="socials" {...reveal(reduced, 0.42, 0.44)}>
             {contactLinks.map(({ name, href }) => (
               <TextLink href={href} key={name}
                 target={name === 'Email' ? '_self' : '_blank'} rel="noopener noreferrer">

@@ -1,6 +1,6 @@
 import { ApplicationPreview } from '../components/work/ApplicationPreview'
-import { useLayoutEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Database, Monitor, Server, Workflow, Network } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Navigation } from '../components/layout/Navigation'
@@ -10,7 +10,8 @@ import { projectPath, projects, type Project } from '../data/projects'
 import { studies } from '../data/caseStudies'
 import { personal } from '../data/personal'
 import { useMotionSettings } from '../hooks/useMotionSettings'
-import { reveal, transition } from '../components/animations/motion'
+import { usePagePosition } from '../hooks/usePagePosition'
+import { inView, reveal, timing } from '../components/animations/motion'
 import '../styles/study.css'
 
 const icons = [Monitor, Server, Database, Workflow, Network]
@@ -40,24 +41,18 @@ function Architecture({ project }: { project: Project }) {
 function Study({ project, next }: { project: Project; next: Project }) {
   const { reduced } = useMotionSettings()
   const study = studies[project.id]
-  const entrance = reduced ? {} : {
-    initial: { opacity: 0, y: 14 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition,
-  }
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    document.getElementById('study')?.focus({ preventScroll: true })
-    const frame = requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-    return () => cancelAnimationFrame(frame)
-  }, [])
+  const entrance = inView(reduced)
+  const { state } = useLocation()
+  usePagePosition('study')
   return (
     <main id="study" className="page-width study" data-project={project.id} tabIndex={-1}>
       <title>{project.name + ' · Case study · ' + personal.displayName}</title>
       <meta name="description" content={project.summary} />
-      <Link className="text-link" to="/#work"><ArrowLeft size={17} /> Back to work</Link>
-      <motion.header className="study-intro" {...reveal(reduced, 0, 0.45)}>
+      <Link className="text-link" to="/#work" state={{ returnTo: state?.fromWork }}><ArrowLeft size={17} /> Back to work</Link>
+      <motion.header className="study-intro" {...reveal(reduced, 0, timing.page, 10)}>
         <div>
           <p className="study-label">{project.category}</p>
-          <h1><motion.span {...reveal(reduced, 0.06, 0.55, 24)}>{project.name}<em>.</em></motion.span></h1>
+          <h1><span>{project.name}<em>.</em></span></h1>
           <p className="project-status" data-deployed={project.status === 'Deployed'}>
             {project.status}{project.status === 'In development' && <span>Team capstone · {project.capstone}</span>}
           </p>

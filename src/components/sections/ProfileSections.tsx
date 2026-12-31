@@ -1,17 +1,22 @@
 import { useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
+import {
+  ArrowRight, AudioLines, BrainCircuit, Braces, CalendarCheck, ChevronDown, Database, Monitor,
+  ScanFace, Server, ShieldCheck, UserPlus, Workflow,
+} from 'lucide-react'
+import { motion } from 'motion/react'
+import { inView } from '../animations/motion'
+import { useMotionSettings } from '../../hooks/useMotionSettings'
 import { Link } from 'react-router'
 import { skillGroups, type SkillGroup, type SkillName } from '../../data/skills'
 import { skillIcons } from '../../data/skillIcons'
-import { projectPath, projectsForSkill } from '../../data/projects'
+import { projectPath, projects, projectsForSkill } from '../../data/projects'
 import { services } from '../../data/services'
 import { useSpheres } from '../../hooks/useSpheres'
 import { Container } from '../layout/Container'
 import '../../styles/profile.css'
 
 const featured: SkillName[] = ['React','Java','TypeScript','Node.js','Docker','PostgreSQL','Spring Boot',
-  'JavaScript','MongoDB','Git','Microsoft Azure','AWS','Redis','SCSS','GitHub','HTML5','Postman']
-const all = Object.values(skillGroups).flat()
+  'JavaScript','MongoDB','Git','Microsoft Azure','AWS','Redis','SCSS','GitHub','HTML5','Postman','SAP Build Process Automation']
 const context: Record<SkillGroup,string> = {
   Languages: 'Writing application logic across client and server.',
   Frontend: 'Building interfaces and managing browser state.',
@@ -33,26 +38,18 @@ function Logo({ name }: { name: SkillName }) {
 }
 
 function Skills() {
-  const [expanded, setExpanded] = useState(false)
   const [selected, select] = useState<SkillName | null>(null)
-  const field = useSpheres(expanded ? 'all' : 'featured', false)
-  const names = expanded ? all : featured
+  const field = useSpheres()
   const category = (Object.keys(skillGroups) as SkillGroup[]).find(key =>
     skillGroups[key].some(name => name === selected))
   const related = selected ? projectsForSkill(selected) : []
 
   return (
     <div className="skills">
-      <div className="skill-tools">
-        <h3>Technical skills</h3>
-        <button type="button" aria-expanded={expanded} onClick={() => {
-          setExpanded(!expanded)
-          select(null)
-        }}>{expanded ? "Featured skills" : "Show all skills"}</button>
-      </div>
-      <div className="skill-space" data-all={expanded}>
+      <h3>Technical skills</h3>
+      <div className="skill-space">
         <div ref={field} className="sphere-field" role="group" aria-label="Select a technology">
-          {names.map(name => (
+          {featured.map(name => (
             <button type="button" key={name} className="sphere" aria-label={name}
               aria-pressed={selected === name} onClick={() => select(name)}>
               <span className="pearl"><Logo name={name} /></span>
@@ -81,16 +78,17 @@ function Skills() {
 }
 
 export function About() {
+  const { reduced } = useMotionSettings()
   return (
     <section className="profile-section" id="about" tabIndex={-1} aria-labelledby="about-title">
       <Container>
-        <div className="profile-copy">
+        <motion.div className="profile-copy" {...inView(reduced)}>
           <div><p className="work-label">ABOUT</p><h2 id="about-title">About me<span>.</span></h2></div>
           <div>
             <p>I’m Piyush, a full stack developer from Kadegaon, Maharashtra. I’m studying computer science and information technology.</p>
             <p>I’m especially interested in what happens after someone clicks a button. That’s taken me from designing booking APIs to connecting CRM workflows with SAP automation and exploring generative AI.</p>
           </div>
-        </div>
+        </motion.div>
         <Skills />
       </Container>
     </section>
@@ -104,18 +102,44 @@ const offerings = {
   ai: 'I integrate existing models into applications, from MediaPipe expression analysis to supporting generative AI features in CRM workflows.',
 }
 
+const examples = {
+  'full-stack': { project: 'yadav-health-diagnostics', stages: [Monitor, Server, Database] },
+  backend: { project: 'yadav-health-diagnostics', stages: [Braces, ShieldCheck, Database] },
+  automation: { project: 'techcrm', stages: [UserPlus, Workflow, CalendarCheck] },
+  ai: { project: 'moodify', stages: [ScanFace, BrainCircuit, AudioLines] },
+} as const
+
 export function Services() {
+  const { reduced } = useMotionSettings()
   return (
     <section className="profile-section" id="services" tabIndex={-1} aria-labelledby="services-title">
       <Container>
-        <p className="work-label">SERVICES</p>
-        <h2 id="services-title">What I do<span>.</span></h2>
-        {services.map(({ id, name }, i) => (
-          <details key={id} name="service">
-            <summary><span className="work-label">0{i + 1}</span>{name}<Plus aria-hidden /></summary>
-            <p>{offerings[id]}</p>
-          </details>
-        ))}
+        <motion.div {...inView(reduced)}>
+          <p className="work-label">SERVICES</p>
+          <h2 id="services-title">What I do<span>.</span></h2>
+        </motion.div>
+        {services.map(({ id, name }, i) => {
+          const example = examples[id]
+          const project = projects.find(item => item.id === example.project)!
+          return (
+            <details key={id} name="service">
+              <summary><span className="work-label">0{i + 1}</span>{name}<ChevronDown aria-hidden /></summary>
+              <div className="service-body">
+                <div>
+                  <p>{offerings[id]}</p>
+                  <Link className="text-link service-link" to={projectPath(project.id)}>
+                    {project.name} case study <ArrowRight size={16} aria-hidden />
+                  </Link>
+                </div>
+                <div className="service-flow" aria-hidden>
+                  {example.stages.map((Icon, index) => (
+                    <span key={index}><Icon size={22} /></span>
+                  ))}
+                </div>
+              </div>
+            </details>
+          )
+        })}
       </Container>
     </section>
   )
