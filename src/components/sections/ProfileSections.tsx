@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, Pause, Play, Plus } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { skillGroups, type SkillGroup, type SkillName } from '../../data/skills'
 import { skillIcons } from '../../data/skillIcons'
 import { projectPath, projectsForSkill } from '../../data/projects'
-import { education } from '../../data/education'
 import { services } from '../../data/services'
-import { useMotionSettings } from '../../hooks/useMotionSettings'
 import { useSpheres } from '../../hooks/useSpheres'
 import { Container } from '../layout/Container'
 import '../../styles/profile.css'
@@ -14,7 +12,6 @@ import '../../styles/profile.css'
 const featured: SkillName[] = ['React','Java','TypeScript','Node.js','Docker','PostgreSQL','Spring Boot',
   'JavaScript','MongoDB','Git','Microsoft Azure','AWS','Redis','SCSS','GitHub','HTML5','Postman']
 const all = Object.values(skillGroups).flat()
-const groups = ['Featured', 'All skills', ...Object.keys(skillGroups)] as const
 const context: Record<SkillGroup,string> = {
   Languages: 'Writing application logic across client and server.',
   Frontend: 'Building interfaces and managing browser state.',
@@ -36,13 +33,10 @@ function Logo({ name }: { name: SkillName }) {
 }
 
 function Skills() {
-  const [group, setGroup] = useState('Featured')
+  const [expanded, setExpanded] = useState(false)
   const [selected, select] = useState<SkillName | null>(null)
-  const [list, setList] = useState(false)
-  const [paused, pause] = useState(false)
-  const { reduced } = useMotionSettings()
-  const field = useSpheres(group + list, paused || list)
-  const names = group === 'Featured' ? featured : group === 'All skills' ? all : skillGroups[group as SkillGroup]
+  const field = useSpheres(expanded ? 'all' : 'featured', false)
+  const names = expanded ? all : featured
   const category = (Object.keys(skillGroups) as SkillGroup[]).find(key =>
     skillGroups[key].some(name => name === selected))
   const related = selected ? projectsForSkill(selected) : []
@@ -51,19 +45,14 @@ function Skills() {
     <div className="skills">
       <div className="skill-tools">
         <h3>Technical skills</h3>
-        <select aria-label="Filter skills by category" value={group} onChange={event => {
-          setGroup(event.target.value)
+        <button type="button" aria-expanded={expanded} onClick={() => {
+          setExpanded(!expanded)
           select(null)
-        }}>
-          {groups.map(label => <option key={label}>{label}</option>)}
-        </select>
-        <button type="button" onClick={() => setList(!list)}>{list ? 'Sphere view' : 'List view'}</button>
-        {!list && !reduced && <button type="button" aria-label={paused ? 'Resume motion' : 'Pause motion'}
-          onClick={() => pause(!paused)}>{paused ? <Play /> : <Pause />}</button>}
+        }}>{expanded ? "Featured skills" : "Show all skills"}</button>
       </div>
-      <div className="skill-space" data-all={group === 'All skills'}>
-        <div ref={field} className="sphere-field" hidden={list} role="group" aria-label="Select a technology">
-          {!list && names.map(name => (
+      <div className="skill-space" data-all={expanded}>
+        <div ref={field} className="sphere-field" role="group" aria-label="Select a technology">
+          {names.map(name => (
             <button type="button" key={name} className="sphere" aria-label={name}
               aria-pressed={selected === name} onClick={() => select(name)}>
               <span className="pearl"><Logo name={name} /></span>
@@ -71,11 +60,6 @@ function Skills() {
             </button>
           ))}
         </div>
-        {list && <div className="skill-list">{names.map(name => (
-          <button key={name} type="button" aria-pressed={selected === name} onClick={() => select(name)}>
-            <Logo name={name} />{name}
-          </button>
-        ))}</div>}
         <div className="skill-detail" aria-live="polite">
           {selected && category ? <>
             <span className="work-label">{category}</span>
@@ -87,9 +71,8 @@ function Skills() {
               </Link>
             )) : <p>No featured project linked yet.</p>}
           </> : <>
-            <span className="work-label">{names.length} / {all.length} skills</span>
             <h4>Explore my stack.</h4>
-            <p>Select a technology to see where I’ve used it. Choose All skills to explore the full collection.</p>
+            <p>Select a technology to see where I’ve used it.</p>
           </>}
         </div>
       </div>
@@ -98,14 +81,13 @@ function Skills() {
 }
 
 export function About() {
-  const [degree] = education
   return (
     <section className="profile-section" id="about" tabIndex={-1} aria-labelledby="about-title">
       <Container>
         <div className="profile-copy">
           <div><p className="work-label">ABOUT</p><h2 id="about-title">About me<span>.</span></h2></div>
           <div>
-            <p>I’m Piyush, a full stack developer from Kadegaon, Maharashtra. I’m studying for a {degree.degree} at {degree.institution}.</p>
+            <p>I’m Piyush, a full stack developer from Kadegaon, Maharashtra. I’m studying computer science and information technology.</p>
             <p>I’m especially interested in what happens after someone clicks a button. That’s taken me from designing booking APIs to connecting CRM workflows with SAP automation and exploring generative AI.</p>
           </div>
         </div>

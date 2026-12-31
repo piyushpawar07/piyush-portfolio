@@ -245,21 +245,6 @@
 }
 .portrait figcaption svg { color: var(--color-accent); }
 
-.section-dialog {
-  margin: auto;
-  width: min(24rem, 100vw - 2rem);
-  color: var(--color-ink);
-  background: var(--color-panel);
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
-}
-.section-dialog::backdrop { background: #03060cca; }
-.section-dialog > div { padding: 2rem 1.5rem 1.5rem; }
-.section-dialog button { position: absolute; top: 0.5rem; right: 0.5rem; padding: 12px; }
-.section-dialog h2 { font-size: 1.625rem; letter-spacing: -0.04em; font-weight: 550; }
-.section-dialog p { margin: 0.75rem 0 1.5rem; color: var(--color-muted); font-size: 1rem; }
-.section-dialog .button { padding-inline: 0.75rem; font-size: 0.875rem; max-width: 100%; overflow-wrap: anywhere; }
-
 @media (max-width: 80rem) {
   .portrait-wave { mask-image: linear-gradient(90deg, transparent 18%, black 32%); }
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEventHandler } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLocation } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import { navigation } from '../../data/navigation'
@@ -9,12 +10,13 @@ import { reveal, springs } from '../animations/motion'
 import { Container } from './Container'
 import { ButtonLink } from '../common/Button'
 
-export function Navigation({ onFollow }: { onFollow?: MouseEventHandler<HTMLAnchorElement> }) {
+export function Navigation() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const prefix = onFollow ? '' : '/'
+  const home = useLocation().pathname === '/'
+  const prefix = home ? '' : '/'
   const [section, setActive] = useState<SectionLink['href']>('#home')
-  const active = onFollow ? section : '#work'
+  const active = home ? section : '#work'
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const { reduced, smallScreen } = useMotionSettings()
@@ -26,12 +28,16 @@ export function Navigation({ onFollow }: { onFollow?: MouseEventHandler<HTMLAnch
       const current = sections.filter(({ element }) =>
         element && element.getBoundingClientRect().top <= window.innerHeight * 0.35,
       ).at(-1)
-      setActive(current?.href ?? '#home')
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      setActive(atEnd ? '#contact' : current?.href ?? '#home')
     }
     track()
+    const observer = new ResizeObserver(track)
+    observer.observe(document.body)
     window.addEventListener('scroll', track, { passive: true })
     window.addEventListener('resize', track)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', track)
       window.removeEventListener('resize', track)
     }
@@ -81,12 +87,11 @@ export function Navigation({ onFollow }: { onFollow?: MouseEventHandler<HTMLAnch
             {navigation.map(({ label, href }, index) => (
               <a key={href} href={prefix + href} aria-current={active === href ? 'location' : undefined}
                 style={{ '--link-index': index } as CSSProperties}
-                onClick={event => {
+                onClick={() => {
                   if (open) {
                     toggle.current?.focus()
                     setOpen(false)
                   }
-                  onFollow?.(event)
                 }}>
                 {label}
                 {active === href && (

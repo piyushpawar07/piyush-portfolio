@@ -1,7 +1,8 @@
+import layers from './layers.svg'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import {
-  ArrowUpRight, Check, Copy, Download, Image, Layers, MoveHorizontal,
+  ArrowUpRight, Check, Copy, Download, Image, MoveHorizontal,
   MousePointer2, Palette, Play, RotateCcw, Spline, Type, type LucideIcon,
 } from 'lucide-react'
 import { Button, ButtonLink, TextLink } from '../components/common/Button'
@@ -149,7 +150,7 @@ export default function DesignSystem() {
   return (
     <Container>
       <header className="preview-header">
-        <div><Layers size={26} className="text-accent" aria-hidden />{personal.displayName}</div>
+        <div><img width="26" height="26" src={layers} alt="" />{personal.displayName}</div>
         <div className="spec-note"><span className="status-dot" />Development<span className="version">v0.1.0</span></div>
       </header>
       <main className="preview">

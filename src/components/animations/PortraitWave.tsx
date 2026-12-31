@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
 
 // Interpolate between two cubic profiles. Only the outer layer moves.
 const lines = Array.from({ length: 32 }, (_, index) => {
@@ -10,10 +10,11 @@ const lines = Array.from({ length: 32 }, (_, index) => {
 })
 
 export const PortraitWave = memo(function PortraitWave({ moving }: { moving: boolean }) {
+  const ink = useId()
   return (
     <svg className="portrait-wave" data-moving={moving} viewBox="0 0 990 400" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="wave-ink">
+        <linearGradient id={ink}>
           <stop stopColor="var(--color-accent)" stopOpacity="0" />
           <stop offset=".22" stopColor="var(--color-accent)" stopOpacity=".57" />
           <stop offset=".54" stopColor="var(--color-accent)" stopOpacity=".14" />
@@ -21,7 +22,7 @@ export const PortraitWave = memo(function PortraitWave({ moving }: { moving: boo
           <stop offset="1" stopColor="var(--color-accent)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <g stroke="url(#wave-ink)" strokeWidth=".95">
+      <g stroke={'url(#' + ink + ')'} strokeWidth=".95">
         {lines.map(line => <path d={line} key={line} />)}
       </g>
     </svg>
