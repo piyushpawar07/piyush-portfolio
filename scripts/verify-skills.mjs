@@ -15,7 +15,7 @@ try {
   page.on('console',m=>{if(['warning','error'].includes(m.type()))errors.push(m.text())})
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   await page.goto('http://127.0.0.1:4206/#about',{waitUntil:'networkidle'})
-  const filter = page.locator('.skill-tools select')
+  const toggle = page.locator('.skill-tools button')
   const field = page.locator('.sphere-field')
   const center = () => field.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
   await center()
@@ -56,7 +56,7 @@ try {
   for(const [width,height] of [[1440,900],[390,844],[320,568],[375,812],[768,1024],[1024,768],[1366,768],[1920,1080]]){
     await page.setViewportSize({width,height})
     for(const group of ['Featured','All skills']){
-      await filter.selectOption(group)
+      if ((await toggle.getAttribute('aria-expanded') === 'true') !== (group === 'All skills')) await toggle.click()
       await center()
       await page.waitForTimeout(500)
       if([1440,390,320].includes(width))await page.screenshot({path:dir+'/'+width+group+'.png'})
@@ -74,7 +74,7 @@ try {
     }
     console.log(width,'PASS')
   }
-  await filter.selectOption('Frontend')
+  await toggle.click()
   const react=page.getByRole('button',{name:'React',exact:true})
   await react.focus()
   await page.keyboard.press('Enter')
@@ -84,11 +84,10 @@ try {
   const pose=await react.getAttribute('style')
   await page.waitForTimeout(300)
   assert.equal(await react.getAttribute('style'),pose)
-  await page.getByText('List view').click()
-  await filter.selectOption('All skills')
-  assert.equal(await page.locator('.skill-list button').count(),42)
+  assert.equal(await page.locator('.sphere').count(),17)
+  assert.equal(await page.locator('.skill-tools select,.skill-list').count(),0)
   await page.locator('summary').first().press('Enter')
   assert.equal(await page.locator('details[open]').count(),1)
   assert.deepEqual(errors,[])
-  console.log('PASS keyboard, projects, static, filter, services')
+  console.log('PASS keyboard, projects, static, featured/all, services')
 } finally {await browser.close();server.httpServer.close()}

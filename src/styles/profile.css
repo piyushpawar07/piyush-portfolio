@@ -19,7 +19,7 @@
 .skill-tools { display: flex; align-items: center; gap: 0.625rem; padding-top: 1.5rem; flex-wrap: wrap; }
 .skill-tools h3, .skill-detail h4 { font-size: 1.6rem; font-weight: 550; letter-spacing: -0.035em; }
 .skill-tools h3 { margin-right: auto; }
-.skill-tools :is(button,select), .skill-list button {
+.skill-tools button {
   background: var(--color-panel);
   border: 1px solid var(--color-line);
   font-size: 0.9rem;
@@ -29,15 +29,12 @@
   cursor: pointer;
 }
 .skill-tools svg { width: 1rem; }
-.skill-tools :is(button,select):hover, .skill-list button:hover, .skill-list [aria-pressed=true] { border-color: var(--color-accent); }
+.skill-tools button:hover { border-color: var(--color-accent); }
 .skill-space { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; align-items: center; }
 .skill-detail { overflow-wrap: anywhere; }
 .skill-detail h4 { margin-block: 0.5rem; }
 .skill-detail p { font-size: 1rem; margin-bottom: 0.75rem; }
 .skill-detail a { display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-line); font-size: 0.95rem; }
-.skill-list { display: flex; gap: 0.6rem; flex-wrap: wrap; padding-block: 3rem; }
-.skill-list button { display: inline-flex; gap: 0.6rem; align-items: center; }
-.skill-list :is(img,svg) { width: 1.6rem; height: 1.6rem; padding: 3px; border-radius: 50%; background: white; color: #24528c; }
 .sphere-field {
   position: relative;
   height: clamp(430px, 42vw, 570px);
@@ -126,7 +123,6 @@
 .profile-section summary svg { color: var(--color-accent); transition: transform var(--micro); }
 .profile-section details[open] svg { transform: rotate(45deg); }
 .profile-section details p { max-width: 60ch; margin: 0 0 2rem 3rem; }
-#services { min-height: 85svh; }
 @media (max-width: 60rem) {
   .skill-space, .profile-copy { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .skill-detail { min-height: 16rem; }
@@ -134,7 +130,6 @@
 }
 @media (max-width: 44rem) {
   .skill-tools h3 { width: 100%; }
-  .skill-tools select { min-width: 0; flex: 1; padding-inline: 0.35rem; }
   .skill-tools { gap: 0.4rem; }
   .skill-tools button { padding-inline: 0.6rem; }
   .sphere-field { height: 460px; }

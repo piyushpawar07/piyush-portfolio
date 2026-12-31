@@ -9,23 +9,25 @@ export interface Personal {
   location: string
   email: `${string}@${string}`
   availability: string
+  contactIntro: string
   introduction: string
   achievement: string
   portrait: { src: FilePath<'webp'>; width: number; height: number }
   resume: FilePath<'pdf'>
 }
 
-export interface Degree {
+export type Degree = {
   institution: string
   degree: string
   from: number
   to: number
-  cgpa: number
-  scale: number
-}
+} & ({ cgpa: number; scale: number } | { percentage: number })
 
 export interface Certification {
   name: string
+  issuer: string
+  verification: WebUrl
+  image: FilePath<'webp'>
   exam: string
   issued: `${number}-${number}-${number}`
   file: FilePath<'pdf'>
