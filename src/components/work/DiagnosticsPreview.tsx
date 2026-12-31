@@ -97,7 +97,7 @@ export function DiagnosticsPreview() {
           </button>
         </div>
         {panel && (
-          <div className="booking-panel">
+          <div className="booking-panel" data-panel={panel}>
             {panel === 'report' ? <FileText aria-hidden /> : <Check aria-hidden />}
             <div role="status" id="booking-details">
               <strong>{panel === 'report' ? 'Fictional report' : 'Simulated confirmation'}</strong>

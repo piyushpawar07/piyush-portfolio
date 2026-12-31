@@ -1,5 +1,5 @@
 html:has(.study) { scroll-behavior: auto; }
-.study { --tone: var(--color-accent); padding-block: 2rem 5rem; }
+.study { --tone: var(--color-accent); padding-block: 1.5rem 4rem; }
 .study[data-project="yadav-health-diagnostics"] { --tone: #66e0cd; }
 .study[data-project="moodify"] { --tone: #c6afff; }
 .study .text-link { color: var(--color-muted); font-size: 0.93rem; }
@@ -8,7 +8,7 @@ html:has(.study) { scroll-behavior: auto; }
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
   gap: clamp(2rem, 5vw, 5rem);
-  padding-block: clamp(3rem, 6vw, 6rem);
+  padding-block: clamp(2.5rem, 4.75vw, 5rem);
   border-bottom: 1px solid var(--color-line);
 }
 .study-intro { align-items: center; padding-top: clamp(2rem, 4vw, 4rem); }
@@ -61,7 +61,7 @@ html:has(.study) { scroll-behavior: auto; }
   min-height: 6rem;
   font-size: 0.95rem;
   border-radius: 0.65rem;
-  transition: border-color var(--micro), background var(--micro);
+  transition: border-color var(--micro), background-color var(--micro), color var(--micro), box-shadow var(--micro);
 }
 .diagram button:nth-last-child(2) { grid-column: 2 / span 2; }
 .diagram button:hover, .diagram button:focus-visible { border-color: var(--tone); }
@@ -71,7 +71,7 @@ html:has(.study) { scroll-behavior: auto; }
   color: var(--tone);
   box-shadow: inset 0 -3px var(--tone);
 }
-.diagram p { border-left: 2px solid var(--tone); padding-left: 1rem; margin-top: 2rem; min-height: 6em; }
+.diagram p { border-left: 2px solid var(--tone); padding-left: 1rem; margin-top: 2rem; min-height: 5.1em; }
 @media (max-width: 62rem) {
   .study-intro, .study section { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .study { max-width: 44rem; padding-top: 1rem; }
@@ -80,8 +80,14 @@ html:has(.study) { scroll-behavior: auto; }
 @media (max-width: 36rem) {
   .diagram-map { gap: 1.75rem 0.375rem; }
   .diagram button { font-size: 0.8125rem; padding: 0.25rem; overflow-wrap: anywhere; }
-  .diagram p { min-height: 9em; }
+  .diagram p { min-height: 6.8em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .study section { opacity: 1 !important; transform: none !important; }
+}
+
+.study-intro:focus-within, .study section:focus-within { opacity: 1 !important; transform: none !important; }
+.study > .text-link svg { transition: transform var(--hover); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .study > .text-link:hover svg { transform: translateX(-3px); }
 }

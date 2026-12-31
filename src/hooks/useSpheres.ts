@@ -1,142 +1,194 @@
 import { useLayoutEffect, useRef } from 'react'
-import { useInView, useScroll } from 'motion/react'
-import { midpointProgress } from '../utils/scroll'
+import { useSectionProgress } from './useSectionProgress'
 import { useMotionSettings } from './useMotionSettings'
+import { springs } from '../components/animations/motion'
 
-// Pick the closest sites in an elliptical patch of a triangular lattice.
-function layout(field: HTMLDivElement) {
-  const width = field.clientWidth
-  const height = field.clientHeight
-  const sites = []
-  for (let row = -6; row <= 6; row++) {
-    for (let col = -9; col <= 9; col++) {
-      const x = col + Math.abs(row % 2) / 2
-      const y = row * 0.87
-      sites.push({ x, y, distance: Math.hypot(x / width, y / height) })
-    }
-  }
-  const buttons = Array.from(field.querySelectorAll('button'))
-  const chosen = sites.sort((a,b) => a.distance - b.distance).slice(0, buttons.length)
-  const xs = chosen.map(p => p.x)
-  const ys = chosen.map(p => p.y)
-  const spanX = Math.max(...xs) - Math.min(...xs)
-  const spanY = Math.max(...ys) - Math.min(...ys)
-  const spacing = Math.min(113, (width - 12) / (spanX + 1), (height - 12) / (spanY + 1))
-  return buttons.map((button,i) => {
-    const site = chosen[i]!
-    const r = spacing * (0.335 + 0.052 * Math.cos(i * 2.3))
-    const dx = (site.x - Math.min(...xs) - spanX / 2) * spacing
-    const dy = (site.y - Math.min(...ys) - spanY / 2) * spacing
+function layout(buttons: HTMLButtonElement[], width: number, height: number) {
+  // A centre, six neighbours and an outer ring. Stretch the spacing, never the logos.
+  const size = Math.min(110, (Math.min(width, height) - 14) / 4.9)
+  const stretchX = Math.min(1.56, (width - size - 12) / (4 * size))
+  const stretchY = Math.min(1.48, (height - size - 12) / (4 * size))
+  return buttons.map((button, i) => {
+    const ring = i === 0 ? 0 : i <= 6 ? 1 : 1.94
+    const angle = (i <= 6 ? i / 6 : (i - 7) / (buttons.length - 7)) * 2 * Math.PI
+      + (i <= 6 ? 0.18 : -0.13) + 0.045 * Math.sin(4 * i)
+    const r = Math.max(21, size * (0.383 + 0.044 * Math.cos(i * 2.3)))
+    const dx = ring * Math.cos(angle) * stretchX * size
+    const dy = ring * Math.sin(angle) * stretchY * size
     button.style.width = 2 * r + 'px'
-    return { button, r, dx, dy, x: width / 2 + dx * 0.82, y: height / 2 + dy * 0.82, vx: 0, vy: 0 }
+    return {
+      button, r, dx, dy, x: width / 2 + dx * 0.82, y: height / 2 + dy * 0.82,
+      vx: 0, vy: 0, phase: i * 2.4, frequency: 0.68 + 0.19 * Math.sin(i * 3.7),
+      shift: NaN, pinned: false,
+    }
   })
 }
 
 type Body = ReturnType<typeof layout>[number]
 
-function resolve(bodies: Body[], width: number, height: number) {
-  for (let pass = 0; pass < 4; pass++) {
-    for (const [i, a] of bodies.entries()) {
+function separate(bodies: Body[], width: number, height: number) {
+  for (let pass = 0; pass < 6; pass++) {
+    let contact = false
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i]!
       for (let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j]!
         const dx = a.x - b.x
         const dy = a.y - b.y
-        const distance = Math.hypot(dx, dy)
-        const overlap = (a.r + b.r) * 1.055 + 3 - distance
-        if (overlap <= 0) continue
-        const push = overlap / (2 * (distance || 1))
-        a.x += dx * push
-        a.y += dy * push
-        b.x -= dx * push
-        b.y -= dy * push
+        const minimum = a.r + b.r + 5
+        const squared = dx * dx + dy * dy
+        if (squared >= minimum * minimum) continue
+        contact = true
+        const distance = Math.sqrt(squared) || 1
+        const push = (minimum - distance) / distance
+        const share = a.pinned ? 0 : b.pinned ? 1 : 0.5
+        a.x += dx * push * share
+        a.y += dy * push * share
+        b.x -= dx * push * (1 - share)
+        b.y -= dy * push * (1 - share)
       }
-      const edge = a.r * 1.1 + 3
-      a.x = Math.max(edge, Math.min(width - edge, a.x))
-      a.y = Math.max(edge, Math.min(height - edge, a.y))
+      const edge = a.r + 5
+      const x = Math.max(edge, Math.min(width - edge, a.x))
+      const y = Math.max(edge, Math.min(height - edge, a.y))
+      if (x !== a.x) { a.vx = 0; contact = true }
+      if (y !== a.y) { a.vy = 0; contact = true }
+      a.x = x
+      a.y = y
     }
+    if (!contact) break
   }
 }
 
-export function useSpheres(group: string, paused: boolean) {
+export function useSpheres() {
   const field = useRef<HTMLDivElement>(null)
   const { reduced, allowPerspective, smallScreen } = useMotionSettings()
-  const precisePointer = allowPerspective && !smallScreen
-  const visible = useInView(field)
-  const { scrollYProgress } = useScroll({ target: field, offset: ['start end', 'end start'] })
+  const precise = allowPerspective && !smallScreen
+  const { expansion } = useSectionProgress(field)
 
   useLayoutEffect(() => {
     const el = field.current
     if (!el) return
+    const buttons = Array.from(el.querySelectorAll('button'))
     let bodies: Body[] = []
-    let frame = 0
-    let previous = 0
     let width = 0
     let height = 0
-    let pointer: { x: number; y: number } | null = null
-    const moving = visible && !paused && !reduced
+    let frame = 0
+    let last = 0
+    let clock = 0
+    let visible = false
+    let pointer: { x: number; y: number; target: Element | null } | null = null
+
     function track(event: PointerEvent) {
       if (event.pointerType !== 'mouse') return
+      const target = event.target instanceof Element ? event.target.closest('button') : null
       const rect = el!.getBoundingClientRect()
-      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, target }
     }
     function clear() { pointer = null }
-    function draw(now: number) {
-      const dt = Math.min(0.032, (now - previous) / 1000)
-      previous = now
-      const progress = midpointProgress(scrollYProgress.get())
-      const spread = moving ? Math.sin(progress * Math.PI / 2) : 0
-      for (const [i, b] of bodies.entries()) {
-        const phase = now * 0.00085 + i * 4.1
-        const scale = 0.77 + spread * (0.26 + 0.065 * Math.cos(i * 7))
-        const twist = 0.14 - spread * 0.07
-        let tx = width / 2 + b.dx * scale - b.dy * twist + Math.sin(i * 3.7) * b.r * 0.3
-        let ty = height / 2 + b.dy * scale + b.dx * twist + Math.cos(i * 2.6) * b.r * 0.3
-        if (moving) {
-          tx += Math.sin(phase) * 2
-          ty += Math.cos(phase * 1.2) * 3
-          if (pointer) {
-            const dx = b.x - pointer.x
-            const dy = b.y - pointer.y
-            const d = Math.hypot(dx, dy)
-            const force = Math.max(0, 1 - d / 155) ** 2 * 35 / Math.max(34, d)
-            tx += dx * force
-            ty += dy * force
-          }
-        }
-        if (!moving || !now) { b.x = tx; b.y = ty }
-        b.vx += ((tx - b.x) * 105 - b.vx * 19) * dt
-        b.vy += ((ty - b.y) * 105 - b.vy * 19) * dt
-        b.x += b.vx * dt
-        b.y += b.vy * dt
-      }
-      resolve(bodies, width, height)
+
+    function paint() {
       for (const b of bodies) {
-        b.button.style.transform = 'translate3d(' + (b.x-b.r) + 'px,' + (b.y-b.r) + 'px,0) rotate(' + Math.max(-2, Math.min(2, b.vx * 0.045)) + 'deg)'
-        const shift = Math.max(112 - b.x, Math.min(width - 112 - b.x, 0))
-        b.button.style.setProperty('--shift', shift + 'px')
+        const rotation = Math.max(-1.5, Math.min(1.5, b.vx * 0.026))
+        b.button.style.transform = 'translate3d(' + (b.x - b.r).toFixed(2) + 'px,' +
+          (b.y - b.r).toFixed(2) + 'px,0) rotate(' + rotation.toFixed(2) + 'deg)'
+        const shift = Math.round(Math.max(110 - b.x, Math.min(width - 110 - b.x, 0)))
+        if (shift !== b.shift) {
+          b.button.style.setProperty('--shift', shift + 'px')
+          b.shift = shift
+        }
       }
-      if (moving) frame = requestAnimationFrame(draw)
     }
-    function resize() {
+
+    function tick(now: number) {
+      const elapsed = last ? Math.min((now - last) / 1000, 0.05) : 0
+      last = now
+      clock += elapsed
+      // Substeps keep the spring response consistent at different refresh rates.
+      const steps = Math.max(1, Math.ceil(elapsed * 120))
+      const dt = elapsed / steps
+      const spread = Math.sin(expansion.get() * Math.PI / 2)
+      const focus = document.activeElement
+      const { stiffness, damping } = springs.sphere
+      for (const b of bodies) {
+        b.pinned = b.button === pointer?.target || (!pointer && b.button === focus && b.button.matches(':focus-visible'))
+        if (b.pinned) {
+          b.vx = b.vy = 0
+          continue
+        }
+        const phase = clock * b.frequency + b.phase
+        const scale = 0.79 + spread * (0.21 + Math.sin(b.phase * 3) * 0.036)
+        const twist = 0.1 * (1 - spread)
+        let tx = width / 2 + b.dx * scale - b.dy * twist + Math.cos(phase) * b.r * 0.13
+        let ty = height / 2 + b.dy * scale + b.dx * twist + Math.sin(phase * 1.19) * b.r * 0.16
+        if (pointer) {
+          const dx = b.x - pointer.x
+          const dy = b.y - pointer.y
+          const d = Math.hypot(dx, dy)
+          const force = Math.max(0, 1 - d / 178) ** 2 * 29 / Math.max(36, d)
+          tx += dx * force
+          ty += dy * force
+        }
+        for (let n = 0; n < steps; n++) {
+          b.vx += ((tx - b.x) * stiffness - b.vx * damping) * dt
+          b.vy += ((ty - b.y) * stiffness - b.vy * damping) * dt
+          b.x += b.vx * dt
+          b.y += b.vy * dt
+        }
+      }
+      separate(bodies, width, height)
+      paint()
+      frame = requestAnimationFrame(tick)
+    }
+
+    function sync() {
       cancelAnimationFrame(frame)
-      width = el!.clientWidth
-      height = el!.clientHeight
-      bodies = layout(el!)
-      draw(0)
+      last = 0
+      if (visible && !document.hidden && !reduced) frame = requestAnimationFrame(tick)
+      else clear()
     }
-    const observer = new ResizeObserver(resize)
-    observer.observe(el)
+
+    function resize() {
+      const w = el!.clientWidth
+      const h = el!.clientHeight
+      if (!w || !h || (w === width && h === height)) return
+      const next = layout(buttons, w, h)
+      next.forEach((b, i) => {
+        const old = bodies[i]
+        if (!old) return
+        b.x = old.x * w / width
+        b.y = old.y * h / height
+      })
+      width = w
+      height = h
+      bodies = next
+      separate(bodies, width, height)
+      paint()
+    }
+    const size = new ResizeObserver(resize)
+    const view = new IntersectionObserver(entries => {
+      visible = !!entries.at(-1)?.isIntersecting
+      sync()
+    })
     resize()
-    if (moving && precisePointer) {
+    size.observe(el)
+    view.observe(el)
+    document.addEventListener('visibilitychange', sync)
+    if (precise) {
+      window.addEventListener('scroll', clear, { passive: true })
       el.addEventListener('pointermove', track)
       el.addEventListener('pointerleave', clear)
+      el.addEventListener('pointercancel', clear)
     }
     return () => {
-      observer.disconnect()
       cancelAnimationFrame(frame)
+      size.disconnect()
+      view.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      window.removeEventListener('scroll', clear)
       el.removeEventListener('pointermove', track)
       el.removeEventListener('pointerleave', clear)
+      el.removeEventListener('pointercancel', clear)
     }
-  }, [visible, paused, group, reduced, precisePointer, scrollYProgress])
+  }, [reduced, precise, expansion])
   return field
 }

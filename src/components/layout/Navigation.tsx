@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLocation } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
-import { motion } from 'motion/react'
+import { motion, useMotionValue } from 'motion/react'
 import { navigation } from '../../data/navigation'
 import { personal } from '../../data/personal'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
@@ -21,27 +21,50 @@ export function Navigation() {
   const toggle = useRef<HTMLButtonElement>(null)
   const { reduced, smallScreen } = useMotionSettings()
 
+  const progress = useMotionValue(0)
+
   useEffect(() => {
-    const sections = navigation.map(({ href }) => ({ href, element: document.querySelector(href) }))
+    const sections = home ? navigation.map(({ href }) => ({ href, element: document.querySelector(href), top: 0 })).reverse() : []
+    let range = 0
+    let raised = false
+    let previous: SectionLink['href'] | undefined
+
     function track() {
-      setScrolled(window.scrollY > 8)
-      const current = sections.filter(({ element }) =>
-        element && element.getBoundingClientRect().top <= window.innerHeight * 0.35,
-      ).at(-1)
-      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-      setActive(atEnd ? '#contact' : current?.href ?? '#home')
+      const y = window.scrollY
+      progress.set(range ? Math.max(0, Math.min(1, y / range)) : 0)
+      if ((y > 8) !== raised) {
+        raised = y > 8
+        setScrolled(raised)
+      }
+      if (!home) return
+      const marker = y + window.innerHeight * 0.35
+      const current = range && y >= range - 2 ? '#contact'
+        : sections.find(section => section.top <= marker)?.href ?? '#home'
+      if (current !== previous) {
+        previous = current
+        setActive(current)
+      }
     }
-    track()
-    const observer = new ResizeObserver(track)
+
+    function measure() {
+      range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      for (const section of sections) {
+        section.top = section.element ? section.element.getBoundingClientRect().top + window.scrollY : Infinity
+      }
+      track()
+    }
+
+    const observer = new ResizeObserver(measure)
     observer.observe(document.body)
+    measure()
     window.addEventListener('scroll', track, { passive: true })
-    window.addEventListener('resize', track)
+    window.addEventListener('resize', measure)
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', track)
-      window.removeEventListener('resize', track)
+      window.removeEventListener('resize', measure)
     }
-  }, [])
+  }, [home, progress])
 
   useEffect(() => {
     if (!open) return
@@ -97,7 +120,7 @@ export function Navigation() {
                 {active === href && (
                   <motion.span className="active-line" aria-hidden
                     {...(!reduced && !smallScreen && { layoutId: 'active-section' })}
-                    initial={reduced ? false : { scaleX: 0 }} animate={{ scaleX: 1 }}
+                    initial={false}
                     transition={springs.responsive} />
                 )}
               </a>
@@ -109,6 +132,7 @@ export function Navigation() {
           </ButtonLink>
         </motion.div>
       </Container>
+      <motion.div className="scroll-progress" aria-hidden style={{ scaleX: progress }} />
     </header>
   )
 }

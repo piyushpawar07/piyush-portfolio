@@ -8,7 +8,7 @@
   border-radius: 1rem;
   overflow: hidden;
 }
-.capture { display: block; width: 100%; margin-top: 2rem; }
+.capture { display: block; width: 100%; margin-top: 1.5rem; transition: border-color var(--hover); }
 .capture span, .application dialog > div:first-child {
   display: flex;
   align-items: center;
@@ -21,6 +21,7 @@
 .capture i { margin-right: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); box-shadow: 16px 0 #647089, 32px 0 #394860; }
 .capture img { width: 100%; transform-origin: top; transition: transform 400ms var(--ease-portfolio); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .capture:hover { border-color: var(--tone); }
   .capture:hover img { transform: scale(1.012); }
 }
 .application dialog { margin: auto; width: min(94vw, 120rem); }
@@ -29,6 +30,6 @@
 .application dialog button { min-height: 44px; min-width: 44px; }
 .study .application .capture-scroll { margin: 0; overflow: auto; max-height: 75dvh; }
 .capture-scroll:focus-visible { outline-offset: -3px; }
-.capture-scroll img { margin: auto; max-height: 75dvh; object-fit: contain; }
-.capture-scroll img[data-zoom="true"] { max-width: none; max-height: none; }
+.capture-scroll img { cursor: zoom-in; margin: auto; max-height: 75dvh; object-fit: contain; }
+.capture-scroll img[data-zoom="true"] { cursor: zoom-out; max-width: none; max-height: none; }
 html:has(.application dialog[open]) { overflow: hidden; }

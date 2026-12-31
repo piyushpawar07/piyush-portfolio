@@ -3,7 +3,7 @@ import { ArrowUpRight, Maximize2, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Project, ProjectSlug } from '../../data/projects'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
-import { transition } from '../animations/motion'
+import { inView } from '../animations/motion'
 import '../../styles/application-preview.css'
 
 const descriptions = {
@@ -21,8 +21,7 @@ export function ApplicationPreview({ project }: { project: Project }) {
   const crm = project.id === 'techcrm'
   return (
     <motion.section className="application" aria-label="Application Preview"
-      initial={reduced ? false : { opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }} transition={transition} viewport={{ once: true }}>
+      {...inView(reduced)}>
       <div>
         <h2>Application Preview</h2>
         {project.status === 'Deployed' ?
@@ -36,11 +35,11 @@ export function ApplicationPreview({ project }: { project: Project }) {
       </button>
       <dialog ref={dialog} aria-label={project.name + ' application preview'} onClose={() => setZoom(false)}>
         <div>
-          <button type="button" onClick={() => setZoom(!zoom)}>{zoom ? 'Fit to screen' : 'Actual size'}</button>
+          <button type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? 'Fit to screen' : 'Actual size'}</button>
           <button type="button" aria-label="Close preview" onClick={() => dialog.current?.close()}><X /></button>
         </div>
         <div className="capture-scroll" tabIndex={0}>
-          <img src={src} alt={alt} loading="lazy" data-zoom={zoom} />
+          <img src={src} alt={alt} loading="lazy" data-zoom={zoom} onClick={() => setZoom(!zoom)} />
         </div>
       </dialog>
     </motion.section>

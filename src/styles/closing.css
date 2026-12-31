@@ -64,10 +64,11 @@
   border-radius: 0.875rem;
   border: 1px solid var(--color-line);
   background: radial-gradient(ellipse at 50% 80%, #223452, var(--color-panel) 85%);
-  perspective: 1100px;
+  perspective: 1300px;
   margin-bottom: 1.5rem;
 }
 .certificate-art span {
+  pointer-events: none;
   position: relative;
   display: block;
   overflow: hidden;
@@ -80,7 +81,7 @@
 .certificate-art i {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 30%, #fff5 49%, transparent 67%);
+  background: linear-gradient(110deg, transparent 34%, #ffffff2e 49%, transparent 64%);
   opacity: 0;
   transition: opacity var(--micro);
 }
@@ -142,7 +143,7 @@ html:has(.certificate-dialog[open]) { overflow: hidden; }
   bottom: -13%;
   left: -15%;
   width: 85%;
-  opacity: 0.35;
+  opacity: 0.28;
   pointer-events: none;
 }
 .contact-info h2 {
@@ -215,7 +216,7 @@ html:has(.certificate-dialog[open]) { overflow: hidden; }
 .field label { font-size: 0.9375rem; font-weight: 500; }
 .field input, .field textarea {
   font-size: 1rem;
-  border: 1px solid #41516b;
+  border: 1px solid #4d5f7c;
   border-radius: var(--radius-control);
   width: 100%;
   min-width: 0;
@@ -256,6 +257,15 @@ html:has(.certificate-dialog[open]) { overflow: hidden; }
 .site-footer a:hover { color: var(--color-ink); }
 .site-footer .back-top { color: var(--color-accent); gap: 0.5rem; margin-left: 1.5rem; }
 .back-top:hover svg { transform: translateY(-3px); }
+.send-status { transition: color var(--hover); }
+.send-status[data-state=success], .email-row button:has(.lucide-check) { color: var(--color-available); }
+.send-status:is([data-state=failed],[data-state=unavailable]) { color: #ffbdad; }
+.field-error:not(:empty), .send-status:not([data-state=idle]) { animation: copy-in var(--micro); }
+.email-row button, .site-footer a { transition: color var(--micro), background-color var(--micro); }
+.site-footer .back-top:hover { color: var(--color-cyan); }
+@media (prefers-reduced-motion: reduce) {
+  .back-top:hover svg, .send-row button:hover .send-arrow { transform: none; }
+}
 @media (max-width: 62rem) {
   .credentials .page-width, #contact .page-width { grid-template-columns: minmax(0, 1fr); }
   .credential, .timeline { max-width: 40rem; }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { usePagePosition } from '../hooks/usePagePosition'
 import { Navigation } from '../components/layout/Navigation'
 import { Footer } from '../components/layout/Footer'
 import { About, Services } from '../components/sections/ProfileSections'
@@ -11,13 +11,7 @@ import '../styles/home.css'
 import '../styles/closing.css'
 
 export function Home() {
-  useEffect(() => {
-    // Direct fragment requests can arrive before React mounts the target.
-    const element = document.getElementById(window.location.hash.slice(1))
-    if (!element?.matches('main, section, #education')) return
-    element.focus({ preventScroll: true })
-    element.scrollIntoView({ behavior: 'instant' })
-  }, [])
+  usePagePosition('home')
 
   return (
     <div className="portfolio">

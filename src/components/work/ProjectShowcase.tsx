@@ -4,7 +4,7 @@ import { projectPath } from '../../data/projects'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { Project, ProjectSlug } from '../../data/projects'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
-import { ease, stagger } from '../animations/motion'
+import { ease, stagger, transition } from '../animations/motion'
 import { ButtonLink } from '../common/Button'
 import { GitHubMark } from '../common/GitHubMark'
 import { ProjectTechnologies } from './ProjectTechnologies'
@@ -21,12 +21,12 @@ const previews = {
 
 const appear: Variants = {
   hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { ease, duration: 0.54 } },
+  visible: { opacity: 1, y: 0, transition },
 }
 
 const previewEntrance: Variants = {
-  hidden: { opacity: 0, scale: 0.98 },
-  visible: { opacity: 1, scale: 1, transition: { ease, duration: 0.62 } },
+  hidden: { opacity: 0, scale: 0.99, y: 10 },
+  visible: { opacity: 1, scale: 1, y: 0, transition: { ease, duration: 0.54 } },
 }
 
 // Clear any pending entrance when the motion preference changes mid-session.
@@ -65,7 +65,7 @@ export function ProjectShowcase({ project, number }: { project: Project; number:
     <motion.article className="showcase" aria-labelledby={heading}
       initial={reduced ? false : 'hidden'} whileInView="visible"
       {...(reduced && { animate: 'visible' })}
-      viewport={{ once: true, amount: 'some' }} variants={reduced ? {} : stagger}>
+      viewport={{ once: true, margin: '0px 0px 64px 0px' }} variants={reduced ? {} : stagger}>
       <header className="project-heading">
         <motion.div className="project-meta" variants={content}>
           <span className="project-number">{String(number).padStart(2, '0')}</span>
@@ -94,7 +94,7 @@ export function ProjectShowcase({ project, number }: { project: Project; number:
         </motion.div>
         <motion.div variants={content}>
           <ProjectActions project={project} />
-          <Link className="study-link text-link" to={projectPath(project.id)} aria-label={'View case study for ' + project.name}>
+          <Link className="study-link text-link" to={projectPath(project.id)} state={{ fromWork: heading }} aria-label={'View case study for ' + project.name}>
             View case study <ArrowRight size={17} aria-hidden />
           </Link>
         </motion.div>

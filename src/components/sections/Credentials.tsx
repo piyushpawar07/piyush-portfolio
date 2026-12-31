@@ -4,7 +4,7 @@ import { animate, motion, useInView, useScroll, useSpring, useTransform } from '
 import { education } from '../../data/education'
 import { certifications } from '../../data/certifications'
 import { useMotionSettings } from '../../hooks/useMotionSettings'
-import { ease, entrance, springs } from '../animations/motion'
+import { ease, entrance, inView, springs, timing } from '../animations/motion'
 import { Button, TextLink } from '../common/Button'
 import { Container } from '../layout/Container'
 
@@ -20,14 +20,18 @@ function Grade() {
 
   useEffect(() => {
     const node = number.current
-    if (!node || !visible || finished.current) return
+    if (!node || finished.current) return
     if (reduced) {
       node.textContent = cgpa.toFixed(2)
       finished.current = true
       return
     }
+    if (!visible) {
+      node.textContent = '0.00'
+      return
+    }
     const count = animate(0, cgpa, {
-      duration: 1, ease,
+      duration: 0.85, ease,
       onUpdate: value => { node.textContent = value.toFixed(2) },
       onComplete: () => { finished.current = true },
     })
@@ -37,29 +41,32 @@ function Grade() {
   return (
     <p className="grade">
       CGPA <span className="sr-only">{cgpa.toFixed(2)}</span>
-      <strong aria-hidden ref={number}>{reduced ? cgpa.toFixed(2) : '0.00'}</strong>/{scale}
+      <strong aria-hidden ref={number}>{cgpa.toFixed(2)}</strong>/{scale}
     </p>
   )
 }
 
 function Timeline() {
   const list = useRef<HTMLOListElement>(null)
-  const { scrollYProgress } = useScroll({ target: list, offset: ['start 85%', 'end 75%'] })
+  const { scrollYProgress } = useScroll({ target: list, offset: ['start 82%', 'end 82%'] })
+  const line = useSpring(scrollYProgress, springs.responsive)
   const { reduced } = useMotionSettings()
 
   return (
     <section aria-labelledby="education-title">
-      <p className="work-label">ACADEMIC BACKGROUND</p>
-      <h2 id="education-title">Education<span>.</span></h2>
+      <motion.div {...inView(reduced)}>
+        <p className="work-label">ACADEMIC BACKGROUND</p>
+        <h2 id="education-title">Education<span>.</span></h2>
+      </motion.div>
       <ol ref={list} className="timeline">
         {education.map((item, index) => (
           <motion.li key={item.from} initial={reduced ? false : 'hidden'} whileInView="visible"
-            viewport={{ once: true, margin: '0px 0px -12% 0px' }}>
+            viewport={{ once: true, margin: '0px 0px -8% 0px' }} {...(reduced && { animate: 'visible' })}>
             {index === 0 && <motion.span aria-hidden className="timeline-line"
-              style={{ scaleY: reduced ? 1 : scrollYProgress }} />}
+              style={{ scaleY: reduced ? 1 : line }} />}
             <motion.span aria-hidden className="timeline-node" variants={{
               hidden: { opacity: 0.2, scale: 0.6 },
-              visible: { opacity: 1, scale: 1, transition: { ...springs.responsive, delay: index * 0.08 } },
+              visible: { opacity: 1, scale: 1, transition: { ...springs.responsive, delay: reduced ? 0 : index * timing.stagger } },
             }} />
             <motion.div variants={entrance(reduced)}>
               <p className="years">{item.from}–{item.to}</p>
@@ -132,16 +139,16 @@ function Certificate() {
   const [open, setOpen] = useState(false)
   const [available, setAvailable] = useState(true)
   const trigger = useRef<HTMLButtonElement>(null)
-  const { allowPerspective } = useMotionSettings()
+  const { allowPerspective, reduced } = useMotionSettings()
   const x = useSpring(0, springs.gentle)
   const y = useSpring(0, springs.gentle)
-  const light = useTransform(x, [-4, 4], ['-85%', '85%'])
+  const light = useTransform(x, [-3, 3], ['-65%', '65%'])
 
   function tilt(event: PointerEvent<HTMLButtonElement>) {
     if (!allowPerspective || event.pointerType !== 'mouse') return
-    const rect = event.currentTarget.getBoundingClientRect()
-    x.set(((event.clientX - rect.left) / rect.width - 0.5) * 8)
-    y.set((0.5 - (event.clientY - rect.top) / rect.height) * 8)
+    const { offsetX, offsetY } = event.nativeEvent
+    x.set((offsetX / event.currentTarget.clientWidth - 0.5) * 6)
+    y.set((0.5 - offsetY / event.currentTarget.clientHeight) * 6)
   }
 
   function reset() {
@@ -151,16 +158,18 @@ function Certificate() {
 
   return (
     <section className="credential" aria-labelledby="certification-title">
-      <p className="work-label">PROFESSIONAL CREDENTIAL</p>
-      <h2 id="certification-title">Certification<span>.</span></h2>
+      <motion.div {...inView(reduced)}>
+        <p className="work-label">PROFESSIONAL CREDENTIAL</p>
+        <h2 id="certification-title">Certification<span>.</span></h2>
+      </motion.div>
       {available && (
         <button type="button" className="certificate-art" aria-label="Preview Azure certificate"
           aria-haspopup="dialog" onClick={event => {
             trigger.current = event.currentTarget
             setOpen(true)
           }}
-          onPointerMove={tilt} onPointerLeave={reset} onBlur={reset}>
-          <motion.span style={allowPerspective ? { rotateX: y, rotateY: x } : {}}>
+          onPointerMove={tilt} onPointerLeave={reset} onPointerCancel={reset} onBlur={reset}>
+          <motion.span style={allowPerspective ? { rotateX: y, rotateY: x } : { rotateX: 0, rotateY: 0 }}>
             <img src={credential.image} width="1584" height="1224" loading="lazy" alt=""
               onError={() => setAvailable(false)} />
             {allowPerspective && <motion.i aria-hidden style={{ x: light }} />}
